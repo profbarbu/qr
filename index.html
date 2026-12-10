@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" class="h-full bg-white">
+<html lang="fr" class="h-full antialiased">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,404 +8,574 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- QR Code Generator Library Modern (qrcode-generator - SVG-friendly for Google Sites) -->
+    <!-- QR Code Generator Library -->
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <!-- Google Fonts Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'media',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        apple: {
+                            blue: '#007AFF',
+                            blueDark: '#0A84FF',
+                            bgLight: '#F2F2F7',
+                            bgDark: '#000000',
+                            surfaceLight: '#FFFFFF',
+                            surfaceDark: '#1C1C1E',
+                            groupedLight: '#E5E5EA',
+                            groupedDark: '#2C2C2E',
+                            separatorLight: 'rgba(60, 60, 67, 0.14)',
+                            separatorDark: 'rgba(84, 84, 88, 0.36)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        .gradient-bg {
-            background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+        /* Design Tokens Apple HIG & Matériaux */
+        :root {
+            --bg-primary: #F2F2F7;
+            --bg-elevated: #FFFFFF;
+            --bg-secondary: #E5E5EA;
+            --text-primary: #1D1D1F;
+            --text-secondary: #6E6E73;
+            --accent: #007AFF;
+            --accent-hover: #0062CC;
+            --separator: rgba(60, 60, 67, 0.14);
+            --glass-bg: rgba(242, 242, 247, 0.78);
+            --ease-spring: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #000000;
+                --bg-elevated: #1C1C1E;
+                --bg-secondary: #2C2C2E;
+                --text-primary: #F5F5F7;
+                --text-secondary: #98989D;
+                --accent: #0A84FF;
+                --accent-hover: #409CFF;
+                --separator: rgba(84, 84, 88, 0.36);
+                --glass-bg: rgba(28, 28, 30, 0.78);
+            }
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Matériau Liquid Glass pour la barre de navigation */
+        .apple-glass-nav {
+            background-color: var(--glass-bg);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid var(--separator);
+        }
+
+        /* Cartes groupées style Réglages iOS / macOS */
+        .apple-card {
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--separator);
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+
+        /* Champs de saisie natifs */
+        .apple-input {
+            background-color: var(--bg-primary);
+            border: 1px solid transparent;
+            color: var(--text-primary);
+            transition: all 0.2s var(--ease-spring);
+        }
+
+        .apple-input:focus {
+            outline: none;
+            background-color: var(--bg-elevated);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3.5px rgba(0, 122, 255, 0.18);
+        }
+
+        /* Sélecteur de couleur circulaire natif */
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            padding: 0;
+            overflow: hidden;
+        }
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: 1px solid var(--separator);
+            border-radius: 9999px;
+        }
+
+        /* Signature visuelle : plateau d'aperçu optique */
+        .qr-stage {
+            background-image: radial-gradient(var(--separator) 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        /* Chiffres tabulaires pour la stabilité visuelle */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Transition douce des formulaires */
+        .form-fade {
+            animation: fadeSlide 0.24s var(--ease-spring);
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
-<body class="min-h-full flex flex-col text-slate-800">
+<body class="min-h-full flex flex-col">
 
-    <!-- En-tête / Header -->
-    <header class="bg-white border-b border-slate-200">
-        <div class="max-w-6xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center">
+    <!-- Barre de navigation translucide (Apple Glass Material) -->
+    <header class="apple-glass-nav sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-[10px] bg-[#007AFF] dark:bg-[#0A84FF] flex items-center justify-center text-white shadow-sm">
+                    <i class="fa-solid fa-qrcode text-lg"></i>
+                </div>
                 <div>
-                    <h1 class="text-xl font-bold text-slate-900 tracking-tight">Générateur de code QR</h1>
-                    <p class="text-xs text-slate-500">Créez et personnalisez vos codes QR facilement</p>
+                    <h1 class="text-[17px] font-semibold tracking-tight leading-tight">Studio QR</h1>
+                    <p class="text-[12px] text-[#6E6E73] dark:text-[#98989D] hidden sm:block">Génération vectorielle locale et privée</p>
                 </div>
             </div>
-            <div class="flex items-center space-x-2 text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1.5 rounded-full">
-                <i class="fa-solid fa-shield-halved text-emerald-500"></i>
-                <span>Génération 100% sécurisée & locale</span>
+            
+            <div class="flex items-center gap-2 text-[13px] font-medium text-[#6E6E73] dark:text-[#98989D] bg-black/[0.04] dark:bg-white/[0.08] px-3 py-1.5 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>100 % hors ligne</span>
             </div>
         </div>
     </header>
 
     <!-- Contenu Principal -->
-    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:px-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             
-            <!-- Panneau de Configuration (Gauche) -->
+            <!-- Colonne Gauche : Configuration (7 colonnes) -->
             <div class="lg:col-span-7 space-y-6">
                 
-                <!-- Sélection du Type -->
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">1. Choisissez le type de contenu</h2>
-                    
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        <button id="type-url" onclick="switchType('url')" class="type-btn active flex flex-col items-center p-3 sm:p-4 rounded-xl border-2 border-indigo-600 bg-indigo-50/50 text-indigo-700 transition-all font-medium">
-                            <i class="fa-solid fa-link text-xl mb-1.5"></i>
-                            <span class="text-xs sm:text-sm">Adresse URL</span>
-                        </button>
-                        <button id="type-text" onclick="switchType('text')" class="type-btn flex flex-col items-center p-3 sm:p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-slate-600 transition-all font-medium">
-                            <i class="fa-solid fa-font text-xl mb-1.5"></i>
-                            <span class="text-xs sm:text-sm">Texte libre</span>
-                        </button>
-                        <button id="type-email" onclick="switchType('email')" class="type-btn flex flex-col items-center p-3 sm:p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-slate-600 transition-all font-medium">
-                            <i class="fa-solid fa-envelope text-xl mb-1.5"></i>
-                            <span class="text-xs sm:text-sm">Courriel</span>
-                        </button>
-                        <button id="type-phone" onclick="switchType('phone')" class="type-btn flex flex-col items-center p-3 sm:p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-slate-600 transition-all font-medium">
-                            <i class="fa-solid fa-phone text-xl mb-1.5"></i>
-                            <span class="text-xs sm:text-sm">Téléphone</span>
-                        </button>
-                        <button id="type-vcard" onclick="switchType('vcard')" class="type-btn flex flex-col items-center p-3 sm:p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-slate-600 transition-all font-medium">
-                            <i class="fa-solid fa-address-card text-xl mb-1.5"></i>
-                            <span class="text-xs sm:text-sm">vCard</span>
-                        </button>
-                        <button id="type-youtube" onclick="switchType('youtube')" class="type-btn flex flex-col items-center p-3 sm:p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-slate-600 transition-all font-medium">
-                            <i class="fa-brands fa-youtube text-xl mb-1.5 text-rose-600"></i>
-                            <span class="text-xs sm:text-sm">YouTube</span>
-                        </button>
-                        <button id="type-facebook" onclick="switchType('facebook')" class="type-btn flex flex-col items-center p-3 sm:p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-slate-600 transition-all font-medium">
-                            <i class="fa-brands fa-facebook text-xl mb-1.5 text-blue-600"></i>
-                            <span class="text-xs sm:text-sm">Facebook</span>
-                        </button>
-                        <button id="type-instagram" onclick="switchType('instagram')" class="type-btn flex flex-col items-center p-3 sm:p-4 rounded-xl border-2 border-slate-200 hover:border-slate-300 text-slate-600 transition-all font-medium">
-                            <i class="fa-brands fa-instagram text-xl mb-1.5 text-pink-600"></i>
-                            <span class="text-xs sm:text-sm">Instagram</span>
-                        </button>
+                <!-- Section Type de contenu -->
+                <section aria-labelledby="heading-type">
+                    <h2 id="heading-type" class="text-[13px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider px-1 mb-2.5">
+                        Type de contenu
+                    </h2>
+                    <div class="apple-card p-3 sm:p-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="tablist" aria-label="Types de codes QR">
+                            <button id="type-url" role="tab" aria-selected="true" onclick="switchType('url')" class="type-btn min-h-[44px] flex flex-col items-center justify-center p-2.5 rounded-xl bg-[#007AFF] dark:bg-[#0A84FF] text-white font-medium transition-all shadow-sm">
+                                <i class="fa-solid fa-link text-base mb-1"></i>
+                                <span class="text-[13px]">Site Web</span>
+                            </button>
+                            <button id="type-text" role="tab" aria-selected="false" onclick="switchType('text')" class="type-btn min-h-[44px] flex flex-col items-center justify-center p-2.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium transition-all">
+                                <i class="fa-solid fa-align-left text-base mb-1 opacity-75"></i>
+                                <span class="text-[13px]">Texte</span>
+                            </button>
+                            <button id="type-email" role="tab" aria-selected="false" onclick="switchType('email')" class="type-btn min-h-[44px] flex flex-col items-center justify-center p-2.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium transition-all">
+                                <i class="fa-solid fa-envelope text-base mb-1 opacity-75"></i>
+                                <span class="text-[13px]">Courriel</span>
+                            </button>
+                            <button id="type-phone" role="tab" aria-selected="false" onclick="switchType('phone')" class="type-btn min-h-[44px] flex flex-col items-center justify-center p-2.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium transition-all">
+                                <i class="fa-solid fa-phone text-base mb-1 opacity-75"></i>
+                                <span class="text-[13px]">Téléphone</span>
+                            </button>
+                            <button id="type-vcard" role="tab" aria-selected="false" onclick="switchType('vcard')" class="type-btn min-h-[44px] flex flex-col items-center justify-center p-2.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium transition-all">
+                                <i class="fa-solid fa-address-card text-base mb-1 opacity-75"></i>
+                                <span class="text-[13px]">Contact</span>
+                            </button>
+                            <button id="type-youtube" role="tab" aria-selected="false" onclick="switchType('youtube')" class="type-btn min-h-[44px] flex flex-col items-center justify-center p-2.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium transition-all">
+                                <i class="fa-brands fa-youtube text-base mb-1 opacity-75"></i>
+                                <span class="text-[13px]">YouTube</span>
+                            </button>
+                            <button id="type-facebook" role="tab" aria-selected="false" onclick="switchType('facebook')" class="type-btn min-h-[44px] flex flex-col items-center justify-center p-2.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium transition-all">
+                                <i class="fa-brands fa-facebook text-base mb-1 opacity-75"></i>
+                                <span class="text-[13px]">Facebook</span>
+                            </button>
+                            <button id="type-instagram" role="tab" aria-selected="false" onclick="switchType('instagram')" class="type-btn min-h-[44px] flex flex-col items-center justify-center p-2.5 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[#1D1D1F] dark:text-[#F5F5F7] font-medium transition-all">
+                                <i class="fa-brands fa-instagram text-base mb-1 opacity-75"></i>
+                                <span class="text-[13px]">Instagram</span>
+                            </button>
+                        </div>
                     </div>
-                </div>
+                </section>
 
-                <!-- Formulaires de Contenu -->
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">2. Entrez vos informations</h2>
-                    
-                    <!-- Formulaire URL -->
-                    <div id="form-url" class="space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">URL du site Web</label>
-                            <div class="relative rounded-xl shadow-sm">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                    <i class="fa-solid fa-globe"></i>
+                <!-- Section Saisie des données -->
+                <section aria-labelledby="heading-content">
+                    <h2 id="heading-content" class="text-[13px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider px-1 mb-2.5">
+                        Informations encodées
+                    </h2>
+                    <div class="apple-card p-5">
+                        
+                        <!-- Formulaire URL -->
+                        <div id="form-url" class="space-y-3 form-fade">
+                            <label for="input-url" class="block text-[14px] font-medium">Adresse du site Web</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6E6E73] dark:text-[#98989D]">
+                                    <i class="fa-solid fa-globe text-sm"></i>
                                 </div>
-                                <input type="url" id="input-url" placeholder="https://exemple.com" value="https://google.com" class="block w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                                <input type="url" id="input-url" placeholder="https://exemple.com" value="https://apple.com" class="apple-input block w-full pl-10 pr-4 py-3 rounded-xl text-[15px]">
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Formulaire Texte Libre -->
-                    <div id="form-text" class="space-y-4 hidden">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Votre Texte</label>
-                            <textarea id="input-text" rows="4" placeholder="Saisissez votre texte ici..." class="block w-full p-3.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">Bonjour ! Ceci est un message secret scanné depuis un code QR.</textarea>
+                        <!-- Formulaire Texte Libre -->
+                        <div id="form-text" class="space-y-3 hidden form-fade">
+                            <div class="flex justify-between items-center">
+                                <label for="input-text" class="block text-[14px] font-medium">Message texte</label>
+                                <span id="text-counter" class="text-[13px] text-[#6E6E73] dark:text-[#98989D] tabular-nums">59 caractères</span>
+                            </div>
+                            <textarea id="input-text" rows="4" placeholder="Saisissez le texte à afficher lors du scan..." class="apple-input block w-full p-3.5 rounded-xl text-[15px] leading-relaxed">Bonjour ! Ceci est un message encodé localement dans votre code QR.</textarea>
                         </div>
-                    </div>
 
-                    <!-- Formulaire Courriel -->
-                    <div id="form-email" class="space-y-4 hidden">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Adresse Courriel Destinataire</label>
-                            <div class="relative rounded-xl shadow-sm">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                    <i class="fa-solid fa-at"></i>
+                        <!-- Formulaire Courriel -->
+                        <div id="form-email" class="space-y-4 hidden form-fade">
+                            <div>
+                                <label for="input-email-to" class="block text-[14px] font-medium mb-1.5">Destinataire</label>
+                                <input type="email" id="input-email-to" placeholder="nom@exemple.com" class="apple-input block w-full px-3.5 py-3 rounded-xl text-[15px]">
+                            </div>
+                            <div>
+                                <label for="input-email-subject" class="block text-[14px] font-medium mb-1.5">Objet <span class="text-[#6E6E73] dark:text-[#98989D] font-normal">(facultatif)</span></label>
+                                <input type="text" id="input-email-subject" placeholder="Demande d'information" class="apple-input block w-full px-3.5 py-3 rounded-xl text-[15px]">
+                            </div>
+                            <div>
+                                <label for="input-email-body" class="block text-[14px] font-medium mb-1.5">Message <span class="text-[#6E6E73] dark:text-[#98989D] font-normal">(facultatif)</span></label>
+                                <textarea id="input-email-body" rows="3" placeholder="Bonjour," class="apple-input block w-full p-3.5 rounded-xl text-[15px]"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Formulaire Téléphone -->
+                        <div id="form-phone" class="space-y-3 hidden form-fade">
+                            <label for="input-phone" class="block text-[14px] font-medium">Numéro de téléphone</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6E6E73] dark:text-[#98989D]">
+                                    <i class="fa-solid fa-phone text-sm"></i>
                                 </div>
-                                <input type="email" id="input-email-to" placeholder="contact@exemple.com" class="block w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                                <input type="tel" id="input-phone" placeholder="+1 514 555-0199" class="apple-input block w-full pl-10 pr-4 py-3 rounded-xl text-[15px]">
                             </div>
+                            <p class="text-[13px] text-[#6E6E73] dark:text-[#98989D]">Le scan proposera directement d'appeler ce numéro.</p>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Sujet (optionnel)</label>
-                            <input type="text" id="input-email-subject" placeholder="Sujet du courriel" class="block w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Message (optionnel)</label>
-                            <textarea id="input-email-body" rows="3" placeholder="Contenu du courriel..." class="block w-full p-3.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm"></textarea>
-                        </div>
-                    </div>
 
-                    <!-- Formulaire Téléphone -->
-                    <div id="form-phone" class="space-y-4 hidden">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Numéro de téléphone</label>
-                            <div class="relative rounded-xl shadow-sm">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                    <i class="fa-solid fa-phone"></i>
+                        <!-- Formulaire vCard -->
+                        <div id="form-vcard" class="space-y-4 hidden form-fade">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label for="vcard-firstname" class="block text-[14px] font-medium mb-1.5">Prénom</label>
+                                    <input type="text" id="vcard-firstname" placeholder="Camille" class="apple-input block w-full px-3.5 py-2.5 rounded-xl text-[15px]">
                                 </div>
-                                <input type="tel" id="input-phone" placeholder="+15145550199" class="block w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                            </div>
-                            <p class="text-xs text-slate-400 mt-1">Saisissez un numéro (ex: +1 514 555-0199). Le scan composera directement le numéro.</p>
-                        </div>
-                    </div>
-
-                    <!-- Formulaire vCard -->
-                    <div id="form-vcard" class="space-y-4 hidden">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Prénom</label>
-                                <input type="text" id="vcard-firstname" placeholder="Jean" class="block w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Nom</label>
-                                <input type="text" id="vcard-lastname" placeholder="Tremblay" class="block w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Titre / Poste</label>
-                                <input type="text" id="vcard-title" placeholder="Enseignant(e), Directrice..." class="block w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Entreprise / Organisation</label>
-                                <input type="text" id="vcard-org" placeholder="Acme Inc." class="block w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Téléphone</label>
-                                <input type="tel" id="vcard-phone" placeholder="514-555-0199" class="block w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Courriel</label>
-                                <input type="email" id="vcard-email" placeholder="jean@exemple.com" class="block w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Bureau</label>
-                                <input type="text" id="vcard-room" placeholder="Bureau A-204" class="block w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-slate-700 mb-1">Site Web</label>
-                                <input type="url" id="vcard-url" placeholder="https://exemple.com" class="block w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Formulaire Facebook -->
-                    <div id="form-facebook" class="space-y-4 hidden">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Lien du profil ou nom d'utilisateur</label>
-                            <div class="relative rounded-xl shadow-sm">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                    <i class="fa-brands fa-facebook"></i>
+                                <div>
+                                    <label for="vcard-lastname" class="block text-[14px] font-medium mb-1.5">Nom</label>
+                                    <input type="text" id="vcard-lastname" placeholder="Laurent" class="apple-input block w-full px-3.5 py-2.5 rounded-xl text-[15px]">
                                 </div>
-                                <input type="text" id="input-facebook" placeholder="username ou URL complète" class="block w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
                             </div>
-                            <p class="text-xs text-slate-400 mt-1">Saisissez votre identifiant (ex: `votre.nom`) ou le lien complet de votre page/profil.</p>
-                        </div>
-                    </div>
-
-                    <!-- Formulaire YouTube -->
-                    <div id="form-youtube" class="space-y-4 hidden">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Lien de la chaîne ou de la vidéo YouTube</label>
-                            <div class="relative rounded-xl shadow-sm">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-rose-500">
-                                    <i class="fa-brands fa-youtube"></i>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label for="vcard-title" class="block text-[14px] font-medium mb-1.5">Fonction</label>
+                                    <input type="text" id="vcard-title" placeholder="Directrice artistique" class="apple-input block w-full px-3.5 py-2.5 rounded-xl text-[15px]">
                                 </div>
-                                <input type="text" id="input-youtube" placeholder="https://youtube.com/watch?v=... ou @chaine" class="block w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                            </div>
-                            <p class="text-xs text-slate-400 mt-1">Entrez l'URL d'une vidéo, d'une chaîne ou un identifiant YouTube (@nomdechaine).</p>
-                        </div>
-                    </div>
-
-                    <!-- Formulaire Instagram -->
-                    <div id="form-instagram" class="space-y-4 hidden">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-1">Nom d'utilisateur Instagram</label>
-                            <div class="relative rounded-xl shadow-sm">
-                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                                    <span class="font-semibold text-slate-400">@</span>
+                                <div>
+                                    <label for="vcard-org" class="block text-[14px] font-medium mb-1.5">Organisation</label>
+                                    <input type="text" id="vcard-org" placeholder="Studio Nord" class="apple-input block w-full px-3.5 py-2.5 rounded-xl text-[15px]">
                                 </div>
-                                <input type="text" id="input-instagram" placeholder="votre_pseudo" class="block w-full pl-8 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label for="vcard-phone" class="block text-[14px] font-medium mb-1.5">Téléphone</label>
+                                    <input type="tel" id="vcard-phone" placeholder="+1 514 555-0199" class="apple-input block w-full px-3.5 py-2.5 rounded-xl text-[15px]">
+                                </div>
+                                <div>
+                                    <label for="vcard-email" class="block text-[14px] font-medium mb-1.5">Courriel</label>
+                                    <input type="email" id="vcard-email" placeholder="camille@studionord.ca" class="apple-input block w-full px-3.5 py-2.5 rounded-xl text-[15px]">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label for="vcard-room" class="block text-[14px] font-medium mb-1.5">Bureau / Local</label>
+                                    <input type="text" id="vcard-room" placeholder="Suite 402" class="apple-input block w-full px-3.5 py-2.5 rounded-xl text-[15px]">
+                                </div>
+                                <div>
+                                    <label for="vcard-url" class="block text-[14px] font-medium mb-1.5">Site Web</label>
+                                    <input type="url" id="vcard-url" placeholder="https://studionord.ca" class="apple-input block w-full px-3.5 py-2.5 rounded-xl text-[15px]">
+                                </div>
                             </div>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Personnalisation du Style -->
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">3. Personnalisez l'apparence</h2>
-                    
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-2">Couleur des motifs</label>
-                            <div class="flex items-center space-x-3">
-                                <input type="color" id="color-dark" value="#0f172a" class="h-10 w-12 rounded-lg border border-slate-300 cursor-pointer p-1 bg-white">
-                                <span id="color-dark-hex" class="text-xs font-mono text-slate-500">#0f172a</span>
+                        <!-- Formulaire YouTube -->
+                        <div id="form-youtube" class="space-y-3 hidden form-fade">
+                            <label for="input-youtube" class="block text-[14px] font-medium">Chaîne ou vidéo YouTube</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6E6E73] dark:text-[#98989D]">
+                                    <i class="fa-brands fa-youtube text-sm"></i>
+                                </div>
+                                <input type="text" id="input-youtube" placeholder="@nomdechaine ou lien complet" class="apple-input block w-full pl-10 pr-4 py-3 rounded-xl text-[15px]">
+                            </div>
+                            <p class="text-[13px] text-[#6E6E73] dark:text-[#98989D]">Saisissez un identifiant (@chaîne) ou collez l'URL d'une vidéo.</p>
+                        </div>
+
+                        <!-- Formulaire Facebook -->
+                        <div id="form-facebook" class="space-y-3 hidden form-fade">
+                            <label for="input-facebook" class="block text-[14px] font-medium">Page ou profil Facebook</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6E6E73] dark:text-[#98989D]">
+                                    <i class="fa-brands fa-facebook text-sm"></i>
+                                </div>
+                                <input type="text" id="input-facebook" placeholder="nom.utilisateur ou URL complète" class="apple-input block w-full pl-10 pr-4 py-3 rounded-xl text-[15px]">
                             </div>
                         </div>
-                        <div>
-                            <label class="block text-sm font-medium text-slate-700 mb-2">Couleur de fond</label>
-                            <div class="flex items-center space-x-3">
-                                <input type="color" id="color-light" value="#ffffff" class="h-10 w-12 rounded-lg border border-slate-300 cursor-pointer p-1 bg-white">
-                                <span id="color-light-hex" class="text-xs font-mono text-slate-500">#ffffff</span>
+
+                        <!-- Formulaire Instagram -->
+                        <div id="form-instagram" class="space-y-3 hidden form-fade">
+                            <label for="input-instagram" class="block text-[14px] font-medium">Nom d'utilisateur Instagram</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#6E6E73] dark:text-[#98989D]">
+                                    <span class="font-medium text-[15px]">@</span>
+                                </div>
+                                <input type="text" id="input-instagram" placeholder="votre_compte" class="apple-input block w-full pl-9 pr-4 py-3 rounded-xl text-[15px]">
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Style des motifs -->
-                    <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
-                        <span class="text-sm font-medium text-slate-700">Style des motifs</span>
-                        <select id="qr-style" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500">
-                            <option value="square">Droit (Carrés)</option>
-                            <option value="rounded" selected>Arrondi</option>
-                            <option value="dots">Dots (Cercles)</option>
-                        </select>
                     </div>
+                </section>
 
-                    <!-- Élément au centre (Logo / Icône / Image) -->
-                    <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-medium text-slate-700">Logo au centre</span>
-                            <select id="center-type" onchange="toggleCenterOptions()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500">
-                                <option value="none">Aucun</option>
-                                <option value="icon-link">Icône Lien</option>
-                                <option value="icon-email">Icône Courriel</option>
-                                <option value="icon-phone">Icône Téléphone</option>
-                                <option value="icon-vcard">Icône vCard</option>
-                                <option value="icon-youtube">Icône YouTube</option>
-                                <option value="icon-facebook">Icône Facebook</option>
-                                <option value="icon-instagram">Icône Instagram</option>
-                                <option value="icon-heart">Icône Cœur</option>
-                                <option value="icon-star">Icône Étoile</option>
-                                <option value="custom-text">Texte personnalisé</option>
-                                <option value="image">Image / Logo (Fichier)</option>
+                <!-- Section Apparence (Liste groupée style Réglages Apple) -->
+                <section aria-labelledby="heading-style">
+                    <h2 id="heading-style" class="text-[13px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider px-1 mb-2.5">
+                        Apparence et géométrie
+                    </h2>
+                    <div class="apple-card divide-y divide-[var(--separator)]">
+                        
+                        <!-- Ligne Couleurs -->
+                        <div class="p-4 sm:px-5 flex flex-wrap items-center justify-between gap-4">
+                            <span class="text-[15px] font-medium">Couleurs</span>
+                            <div class="flex items-center gap-5">
+                                <label class="flex items-center gap-2.5 cursor-pointer min-h-[36px]">
+                                    <input type="color" id="color-dark" value="#1D1D1F" aria-label="Couleur des motifs" class="w-7 h-7 rounded-full cursor-pointer">
+                                    <div class="text-left">
+                                        <span class="block text-[12px] text-[#6E6E73] dark:text-[#98989D] leading-none">Motifs</span>
+                                        <span id="color-dark-hex" class="text-[13px] font-mono tabular-nums">#1D1D1F</span>
+                                    </div>
+                                </label>
+                                <label class="flex items-center gap-2.5 cursor-pointer min-h-[36px]">
+                                    <input type="color" id="color-light" value="#FFFFFF" aria-label="Couleur de fond" class="w-7 h-7 rounded-full cursor-pointer">
+                                    <div class="text-left">
+                                        <span class="block text-[12px] text-[#6E6E73] dark:text-[#98989D] leading-none">Fond</span>
+                                        <span id="color-light-hex" class="text-[13px] font-mono tabular-nums">#FFFFFF</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Contrôle Segmenté : Géométrie des modules -->
+                        <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <span class="text-[15px] font-medium">Style des modules</span>
+                            <div class="inline-flex p-1 rounded-[10px] bg-black/[0.06] dark:bg-white/[0.1]" role="radiogroup" aria-label="Style des modules">
+                                <button type="button" onclick="setModuleStyle('square')" data-style="square" class="style-seg-btn px-3.5 py-1.5 rounded-[8px] text-[13px] font-medium transition-all text-[#6E6E73] dark:text-[#98989D]">
+                                    Carrés
+                                </button>
+                                <button type="button" onclick="setModuleStyle('rounded')" data-style="rounded" class="style-seg-btn px-3.5 py-1.5 rounded-[8px] text-[13px] font-medium transition-all bg-white dark:bg-[#3A3A3C] text-[#1D1D1F] dark:text-white shadow-sm">
+                                    Arrondis
+                                </button>
+                                <button type="button" onclick="setModuleStyle('dots')" data-style="dots" class="style-seg-btn px-3.5 py-1.5 rounded-[8px] text-[13px] font-medium transition-all text-[#6E6E73] dark:text-[#98989D]">
+                                    Points
+                                </button>
+                            </div>
+                            <input type="hidden" id="qr-style" value="rounded">
+                        </div>
+
+                        <!-- Emblème central -->
+                        <div class="p-4 sm:px-5 space-y-3">
+                            <div class="flex items-center justify-between gap-4">
+                                <label for="center-type" class="text-[15px] font-medium">Emblème central</label>
+                                <select id="center-type" onchange="toggleCenterOptions()" class="apple-input px-3 py-2 rounded-[10px] text-[14px] font-medium cursor-pointer max-w-[200px]">
+                                    <option value="none">Aucun</option>
+                                    <option value="icon-link">Icône Lien</option>
+                                    <option value="icon-email">Icône Courriel</option>
+                                    <option value="icon-phone">Icône Téléphone</option>
+                                    <option value="icon-vcard">Icône Contact</option>
+                                    <option value="icon-youtube">Icône YouTube</option>
+                                    <option value="icon-facebook">Icône Facebook</option>
+                                    <option value="icon-instagram">Icône Instagram</option>
+                                    <option value="icon-heart">Icône Cœur</option>
+                                    <option value="icon-star">Icône Étoile</option>
+                                    <option value="custom-text">Monogramme texte</option>
+                                    <option value="image">Image personnalisée</option>
+                                </select>
+                            </div>
+
+                            <!-- Champ Texte personnalisable au centre -->
+                            <div id="center-text-container" class="hidden pt-1 form-fade">
+                                <input type="text" id="center-text-input" maxlength="6" placeholder="Ex : VIP, SCAN, 2026..." class="apple-input block w-full px-3.5 py-2.5 rounded-xl text-[15px]">
+                            </div>
+
+                            <!-- Importation d'une image personnalisée -->
+                            <div id="center-image-container" class="hidden pt-1 form-fade">
+                                <label class="flex items-center justify-between p-3 rounded-xl border border-dashed border-[var(--separator)] hover:border-[#007AFF] cursor-pointer transition-colors">
+                                    <span id="file-label-text" class="text-[14px] text-[#6E6E73] dark:text-[#98989D] truncate pr-2">Choisir un fichier SVG, PNG ou JPG…</span>
+                                    <span class="px-3 py-1.5 rounded-lg bg-[#007AFF]/10 text-[#007AFF] dark:text-[#0A84FF] text-[13px] font-semibold shrink-0">Parcourir</span>
+                                    <input type="file" id="center-image-input" accept="image/*,.svg" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Résolution d'exportation PNG -->
+                        <div class="p-4 sm:px-5 flex items-center justify-between gap-4">
+                            <label for="qr-size" class="text-[15px] font-medium">Résolution PNG</label>
+                            <select id="qr-size" class="apple-input px-3 py-2 rounded-[10px] text-[14px] font-medium cursor-pointer tabular-nums">
+                                <option value="300">300 × 300 px</option>
+                                <option value="500" selected>500 × 500 px</option>
+                                <option value="1000">1000 × 1000 px</option>
                             </select>
                         </div>
 
-                        <!-- Champ Texte personnalisable au centre -->
-                        <div id="center-text-container" class="hidden">
-                            <input type="text" id="center-text-input" maxlength="6" placeholder="Ex: GO, VIP..." class="block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
-                        </div>
-
-                        <!-- Importation d'une image personnalisée -->
-                        <div id="center-image-container" class="hidden">
-                            <input type="file" id="center-image-input" accept="image/*,.svg" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer">
-                            <p class="text-[10px] text-slate-400 mt-1">Formats supportés : SVG, PNG, JPG, WebP, GIF</p>
-                        </div>
                     </div>
-
-                    <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
-                        <span class="text-sm font-medium text-slate-700">Taille de résolution</span>
-                        <select id="qr-size" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500">
-                            <option value="300">Petite (300 px)</option>
-                            <option value="500" selected>Moyenne (500 px)</option>
-                            <option value="800">Grande (800 px)</option>
-                        </select>
-                    </div>
-                </div>
+                </section>
 
             </div>
 
-            <!-- Panneau d'Aperçu & Résultat (Droite) -->
-            <div class="lg:col-span-5 space-y-6">
+            <!-- Colonne Droite : Aperçu & Exportation (5 colonnes) -->
+            <div class="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
                 
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 text-center sticky top-6">
-                    <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-6">Aperçu en direct</h2>
-                    
-                    <!-- Zone d'affichage du QR Code -->
-                    <div class="flex justify-center items-center min-h-[280px] bg-slate-50 p-6 rounded-2xl border border-dashed border-slate-200 mb-6 relative">
-                        <div id="qrcode" class="flex justify-center items-center overflow-hidden rounded-lg shadow-sm"></div>
+                <section aria-labelledby="heading-preview">
+                    <div class="flex items-center justify-between px-1 mb-2.5">
+                        <h2 id="heading-preview" class="text-[13px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider">
+                            Aperçu en direct
+                        </h2>
+                        <span id="contrast-badge" class="text-[12px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                            <i class="fa-solid fa-circle-check text-[11px]"></i> Contraste optimal
+                        </span>
                     </div>
 
-                    <!-- Actions -->
-                    <div class="space-y-3">
-                        <div class="grid grid-cols-2 gap-2">
-                            <button id="btn-download" onclick="downloadQR('png')" class="py-3 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center space-x-2 text-sm">
-                                <i class="fa-solid fa-file-image"></i>
-                                <span>Image PNG</span>
-                            </button>
-                            <button id="btn-download-svg" onclick="downloadQR('svg')" class="py-3 px-3 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center space-x-2 text-sm">
-                                <i class="fa-solid fa-file-code"></i>
-                                <span>Vectoriel SVG</span>
-                            </button>
+                    <div class="apple-card p-5 sm:p-6">
+                        <!-- Plateau d'aperçu optique -->
+                        <div class="qr-stage flex justify-center items-center min-h-[272px] p-6 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03] border border-[var(--separator)] mb-5">
+                            <div id="qrcode" aria-live="polite" class="w-full max-w-[228px] flex justify-center items-center transition-transform duration-300"></div>
                         </div>
-                        
-                        <button id="btn-copy" onclick="copyToClipboard()" class="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition-all flex items-center justify-center space-x-2 text-sm">
-                            <i class="fa-solid fa-copy"></i>
-                            <span>Copier le lien brut</span>
-                        </button>
-                    </div>
 
-                    <!-- Information sous le bouton -->
-                    <p class="text-xs text-slate-400 mt-4">
-                        <i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i>
-                        Prêt à être scanné avec tout appareil iOS ou Android.
-                    </p>
-                </div>
-
-                <!-- Historique Rapide -->
-                <div id="history-section" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hidden">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Historique récent</h3>
-                        <button onclick="clearHistory()" class="text-xs text-rose-500 hover:underline">Effacer</button>
+                        <!-- Hiérarchie d'actions Apple HIG : 1 bouton plein principal + actions secondaires -->
+                        <div class="space-y-2.5">
+                            <button id="btn-download" onclick="downloadQR('png')" class="w-full min-h-[48px] px-4 bg-[#007AFF] hover:bg-[#0062CC] dark:bg-[#0A84FF] dark:hover:bg-[#409CFF] active:scale-[0.99] text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2 text-[15px] shadow-sm">
+                                <i class="fa-solid fa-arrow-down-to-line"></i>
+                                <span>Télécharger en PNG</span>
+                            </button>
+                            
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button id="btn-download-svg" onclick="downloadQR('svg')" class="min-h-[44px] px-3 bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.1] dark:hover:bg-white/[0.15] active:scale-[0.99] font-medium rounded-xl transition-all flex items-center justify-center gap-2 text-[14px]">
+                                    <i class="fa-solid fa-bezier-curve text-xs opacity-75"></i>
+                                    <span>Exporter SVG</span>
+                                </button>
+                                
+                                <button id="btn-copy" onclick="copyToClipboard()" class="min-h-[44px] px-3 bg-black/[0.05] hover:bg-black/[0.09] dark:bg-white/[0.1] dark:hover:bg-white/[0.15] active:scale-[0.99] font-medium rounded-xl transition-all flex items-center justify-center gap-2 text-[14px]">
+                                    <i class="fa-regular fa-copy text-xs opacity-75"></i>
+                                    <span>Copier le lien</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <ul id="history-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-                        <!-- Éléments générés dynamiquement -->
-                    </ul>
-                </div>
+                </section>
+
+                <!-- Historique persistant -->
+                <section id="history-section" aria-labelledby="heading-history" class="hidden">
+                    <div class="flex justify-between items-center px-1 mb-2.5">
+                        <h3 id="heading-history" class="text-[13px] font-semibold text-[#6E6E73] dark:text-[#98989D] uppercase tracking-wider">Récents</h3>
+                        <button onclick="clearHistory()" class="text-[13px] font-medium text-[#007AFF] dark:text-[#0A84FF] hover:underline">Effacer</button>
+                    </div>
+                    <div class="apple-card overflow-hidden">
+                        <ul id="history-list" class="divide-y divide-[var(--separator)] max-h-52 overflow-y-auto">
+                            <!-- Éléments générés dynamiquement -->
+                        </ul>
+                    </div>
+                </section>
 
             </div>
 
         </div>
     </main>
 
-    <!-- Zone de Notification Toast -->
-    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3 z-50">
-        <i id="toast-icon" class="fa-solid fa-circle-info text-indigo-400"></i>
-        <span id="toast-message" class="text-sm font-medium">Notification</span>
+    <!-- Notification HUD style iOS / macOS -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-[#1D1D1F]/90 dark:bg-[#2C2C2E]/95 backdrop-blur-xl text-white px-4 py-3 rounded-full shadow-xl border border-white/10 flex items-center gap-2.5 z-50">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-[#0A84FF]"></i>
+        <span id="toast-message" class="text-[14px] font-medium whitespace-nowrap">Action effectuée</span>
     </div>
 
-    <!-- JavaScript Applicatif -->
+    <!-- Logique Applicative -->
     <script>
         let currentType = 'url';
         let history = [];
         let customImageBase64 = null;
 
-        // Éléments DOM
+        // Références DOM
         const qrcodeContainer = document.getElementById('qrcode');
         const colorDarkInput = document.getElementById('color-dark');
         const colorLightInput = document.getElementById('color-light');
         const sizeSelect = document.getElementById('qr-size');
-        const styleSelect = document.getElementById('qr-style');
+        const styleInput = document.getElementById('qr-style');
         const centerTypeSelect = document.getElementById('center-type');
         const centerTextInput = document.getElementById('center-text-input');
         const centerImageInput = document.getElementById('center-image-input');
 
-        // Initialisation lors du chargement de la page
+        // Initialisation
         window.onload = function() {
-            const inputs = ['input-url', 'input-text', 'input-email-to', 'input-email-subject', 'input-email-body', 'input-phone', 'vcard-firstname', 'vcard-lastname', 'vcard-title', 'vcard-phone', 'vcard-email', 'vcard-org', 'vcard-room', 'vcard-url', 'input-facebook', 'input-youtube', 'input-instagram', 'center-text-input'];
+            // Charger l'historique local
+            try {
+                const saved = localStorage.getItem('studio_qr_history');
+                if (saved) {
+                    history = JSON.parse(saved);
+                    renderHistory();
+                }
+            } catch (e) { /* Ignore storage errors */ }
+
+            const inputs = [
+                'input-url', 'input-text', 'input-email-to', 'input-email-subject', 
+                'input-email-body', 'input-phone', 'vcard-firstname', 'vcard-lastname', 
+                'vcard-title', 'vcard-phone', 'vcard-email', 'vcard-org', 'vcard-room', 
+                'vcard-url', 'input-facebook', 'input-youtube', 'input-instagram', 
+                'center-text-input'
+            ];
             
             inputs.forEach(id => {
                 const el = document.getElementById(id);
-                if (el) el.addEventListener('input', generateQRCode);
+                if (el) {
+                    el.addEventListener('input', () => {
+                        if (id === 'input-text') {
+                            const len = el.value.length;
+                            document.getElementById('text-counter').textContent = `${len} caractère${len > 1 ? 's' : ''}`;
+                        }
+                        generateQRCode();
+                    });
+                }
             });
 
             colorDarkInput.addEventListener('input', (e) => {
-                document.getElementById('color-dark-hex').textContent = e.target.value;
+                document.getElementById('color-dark-hex').textContent = e.target.value.toUpperCase();
+                checkContrast();
                 generateQRCode();
             });
 
             colorLightInput.addEventListener('input', (e) => {
-                document.getElementById('color-light-hex').textContent = e.target.value;
+                document.getElementById('color-light-hex').textContent = e.target.value.toUpperCase();
+                checkContrast();
                 generateQRCode();
             });
 
-            styleSelect.addEventListener('change', generateQRCode);
-            centerTypeSelect.addEventListener('change', toggleCenterOptions);
-            
-            // Gestion de l'image personnalisée au centre
             centerImageInput.addEventListener('change', function(e) {
                 const file = e.target.files[0];
                 if (file) {
+                    document.getElementById('file-label-text').textContent = file.name;
                     const reader = new FileReader();
                     reader.onload = function(evt) {
                         customImageBase64 = evt.target.result;
@@ -418,37 +588,75 @@
             toggleCenterOptions();
         };
 
+        // Contrôle segmenté pour la géométrie des modules
+        function setModuleStyle(style) {
+            styleInput.value = style;
+            document.querySelectorAll('.style-seg-btn').forEach(btn => {
+                const isSelected = btn.dataset.style === style;
+                if (isSelected) {
+                    btn.classList.add('bg-white', 'dark:bg-[#3A3A3C]', 'text-[#1D1D1F]', 'dark:text-white', 'shadow-sm');
+                    btn.classList.remove('text-[#6E6E73]', 'dark:text-[#98989D]');
+                } else {
+                    btn.classList.remove('bg-white', 'dark:bg-[#3A3A3C]', 'text-[#1D1D1F]', 'dark:text-white', 'shadow-sm');
+                    btn.classList.add('text-[#6E6E73]', 'dark:text-[#98989D]');
+                }
+            });
+            generateQRCode();
+        }
+
+        // Vérification de lisibilité optique (contraste motifs / fond)
+        function checkContrast() {
+            const hexToLum = (hex) => {
+                const rgb = parseInt(hex.slice(1), 16);
+                const r = ((rgb >> 16) & 0xff) / 255;
+                const g = ((rgb >> 8) & 0xff) / 255;
+                const b = (rgb & 0xff) / 255;
+                const a = [r, g, b].map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+                return a[0] * 0.2126 + a[1] * 0.7152 + a[2] * 0.0722;
+            };
+            const l1 = hexToLum(colorDarkInput.value);
+            const l2 = hexToLum(colorLightInput.value);
+            const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+            const badge = document.getElementById('contrast-badge');
+
+            if (ratio < 3.0) {
+                badge.className = "text-[12px] font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1";
+                badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-[11px]"></i> Contraste faible';
+            } else {
+                badge.className = "text-[12px] font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1";
+                badge.innerHTML = '<i class="fa-solid fa-circle-check text-[11px]"></i> Contraste optimal';
+            }
+        }
+
         function toggleCenterOptions() {
             const val = centerTypeSelect.value;
             const textContainer = document.getElementById('center-text-container');
             const imageContainer = document.getElementById('center-image-container');
 
-            if (val === 'custom-text') {
-                textContainer.classList.remove('hidden');
-                imageContainer.classList.add('hidden');
-            } else if (val === 'image') {
-                imageContainer.classList.remove('hidden');
-                textContainer.classList.add('hidden');
-            } else {
-                textContainer.classList.add('hidden');
-                imageContainer.classList.add('hidden');
-            }
+            textContainer.classList.toggle('hidden', val !== 'custom-text');
+            imageContainer.classList.toggle('hidden', val !== 'image');
             generateQRCode();
         }
 
-        // Permet de changer le type de contenu
+        // Changement d'onglet de contenu
         function switchType(type) {
             currentType = type;
 
             document.querySelectorAll('.type-btn').forEach(btn => {
-                btn.classList.remove('border-indigo-600', 'bg-indigo-50/50', 'text-indigo-700');
-                btn.classList.add('border-slate-200', 'text-slate-600');
+                btn.setAttribute('aria-selected', 'false');
+                btn.classList.remove('bg-[#007AFF]', 'dark:bg-[#0A84FF]', 'text-white', 'shadow-sm');
+                btn.classList.add('hover:bg-black/[0.04]', 'dark:hover:bg-white/[0.06]', 'text-[#1D1D1F]', 'dark:text-[#F5F5F7]');
+                const icon = btn.querySelector('i');
+                if (icon) icon.classList.add('opacity-75');
             });
 
             const activeBtn = document.getElementById(`type-${type}`);
             if (activeBtn) {
-                activeBtn.classList.remove('border-slate-200', 'text-slate-600');
-                activeBtn.classList.add('border-indigo-600', 'bg-indigo-50/50', 'text-indigo-700');
+                activeBtn.setAttribute('aria-selected', 'true');
+                activeBtn.classList.remove('hover:bg-black/[0.04]', 'dark:hover:bg-white/[0.06]', 'text-[#1D1D1F]', 'dark:text-[#F5F5F7]');
+                activeBtn.classList.add('bg-[#007AFF]', 'dark:bg-[#0A84FF]', 'text-white', 'shadow-sm');
+                const icon = activeBtn.querySelector('i');
+                if (icon) icon.classList.remove('opacity-75');
             }
 
             ['url', 'text', 'email', 'phone', 'vcard', 'youtube', 'facebook', 'instagram'].forEach(t => {
@@ -459,11 +667,17 @@
             const targetForm = document.getElementById(`form-${type}`);
             if (targetForm) targetForm.classList.remove('hidden');
 
-            if (type === 'facebook') centerTypeSelect.value = 'icon-facebook';
-            else if (type === 'instagram') centerTypeSelect.value = 'icon-instagram';
-            else if (type === 'youtube') centerTypeSelect.value = 'icon-youtube';
-            else if (type === 'phone') centerTypeSelect.value = 'icon-phone';
-            else if (type === 'vcard') centerTypeSelect.value = 'icon-vcard';
+            // Adaptation intelligente de l'emblème central
+            const presetIcons = {
+                facebook: 'icon-facebook',
+                instagram: 'icon-instagram',
+                youtube: 'icon-youtube',
+                phone: 'icon-phone',
+                vcard: 'icon-vcard'
+            };
+            if (presetIcons[type]) {
+                centerTypeSelect.value = presetIcons[type];
+            }
 
             toggleCenterOptions();
         }
@@ -480,22 +694,17 @@
                 const to = document.getElementById('input-email-to').value.trim();
                 const subject = document.getElementById('input-email-subject').value.trim();
                 const body = document.getElementById('input-email-body').value.trim();
-
                 if (!to) return '';
-
                 let mailto = `mailto:${to}`;
                 const params = [];
                 if (subject) params.push(`subject=${encodeURIComponent(subject)}`);
                 if (body) params.push(`body=${encodeURIComponent(body)}`);
-
-                if (params.length > 0) {
-                    mailto += `?${params.join('&')}`;
-                }
+                if (params.length > 0) mailto += `?${params.join('&')}`;
                 return mailto;
             } else if (currentType === 'vcard') {
                 const fname = document.getElementById('vcard-firstname').value.trim();
                 const lname = document.getElementById('vcard-lastname').value.trim();
-                const title = document.getElementById('vcard-title') ? document.getElementById('vcard-title').value.trim() : '';
+                const title = document.getElementById('vcard-title').value.trim();
                 const phone = document.getElementById('vcard-phone').value.trim();
                 const email = document.getElementById('vcard-email').value.trim();
                 const org = document.getElementById('vcard-org').value.trim();
@@ -520,11 +729,7 @@
                 let yt = document.getElementById('input-youtube').value.trim();
                 if (!yt) return '';
                 if (!yt.startsWith('http://') && !yt.startsWith('https://')) {
-                    if (yt.startsWith('@')) {
-                        yt = `https://youtube.com/${yt}`;
-                    } else {
-                        yt = `https://youtube.com/watch?v=${yt}`;
-                    }
+                    yt = yt.startsWith('@') ? `https://youtube.com/${yt}` : `https://youtube.com/watch?v=${yt}`;
                 }
                 return yt;
             } else if (currentType === 'facebook') {
@@ -535,9 +740,8 @@
                 }
                 return fb;
             } else if (currentType === 'instagram') {
-                let insta = document.getElementById('input-instagram').value.trim();
+                let insta = document.getElementById('input-instagram').value.trim().replace(/^@/, '');
                 if (!insta) return '';
-                insta = insta.replace(/^@/, '');
                 if (!insta.startsWith('http://') && !insta.startsWith('https://')) {
                     insta = `https://instagram.com/${insta}`;
                 }
@@ -546,26 +750,28 @@
             return '';
         }
 
-        // Génère le QR Code (mode SVG)
+        // Génération SVG haute précision
         function generateQRCode() {
             const content = getQRContent();
             const colorDark = colorDarkInput.value;
             const colorLight = colorLightInput.value;
-            const style = styleSelect.value;
+            const style = styleInput.value;
             const centerType = centerTypeSelect.value;
 
             qrcodeContainer.innerHTML = '';
 
             if (!content) {
-                qrcodeContainer.innerHTML = '<span class="text-xs text-slate-400">Veuillez remplir les champs</span>';
+                qrcodeContainer.innerHTML = `
+                    <div class="text-center py-8 px-4">
+                        <i class="fa-solid fa-qrcode text-3xl text-[#6E6E73]/40 dark:text-[#98989D]/40 mb-2 block"></i>
+                        <p class="text-[14px] font-medium text-[#6E6E73] dark:text-[#98989D]">Saisissez une information à gauche pour générer le code</p>
+                    </div>`;
                 return;
             }
 
             try {
-                const typeNumber = 0; 
-                // Niveau L (7%) sans logo pour un QR code très simple et aéré, niveau M (15%) avec logo au centre
                 const errorCorrectionLevel = centerType !== 'none' ? 'M' : 'L';
-                const qr = qrcode(typeNumber, errorCorrectionLevel);
+                const qr = qrcode(0, errorCorrectionLevel);
                 qr.addData(content);
                 qr.make();
 
@@ -574,12 +780,9 @@
                 const margin = 2;
                 const size = (moduleCount + margin * 2) * cellSize;
 
-                let svgString = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="100%" height="auto" class="rounded-lg shadow-sm" style="max-width: 100%; display: block;">`;
-                
-                // Fond
+                let svgString = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="100%" height="auto" class="rounded-xl shadow-md" style="max-width: 100%; display: block;">`;
                 svgString += `<rect width="100%" height="100%" fill="${colorLight}"/>`;
 
-                // Définition de la zone centrale
                 let centerStart = -1, centerEnd = -1;
                 if (centerType !== 'none') {
                     const centerSpan = Math.floor(moduleCount * 0.22);
@@ -587,7 +790,6 @@
                     centerEnd = centerStart + centerSpan;
                 }
 
-                // Dessin des modules QR
                 for (let row = 0; row < moduleCount; row++) {
                     for (let col = 0; col < moduleCount; col++) {
                         if (centerType !== 'none' && row >= centerStart && row < centerEnd && col >= centerStart && col < centerEnd) {
@@ -599,12 +801,12 @@
                             const y = (row + margin) * cellSize;
 
                             if (style === 'rounded') {
-                                const radius = cellSize * 0.35;
+                                const radius = cellSize * 0.36;
                                 svgString += `<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" rx="${radius}" ry="${radius}" fill="${colorDark}"/>`;
                             } else if (style === 'dots') {
                                 const cx = x + cellSize / 2;
                                 const cy = y + cellSize / 2;
-                                const r = cellSize / 2.2;
+                                const r = cellSize / 2.15;
                                 svgString += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${colorDark}"/>`;
                             } else {
                                 svgString += `<rect x="${x}" y="${y}" width="${cellSize}" height="${cellSize}" fill="${colorDark}"/>`;
@@ -613,7 +815,7 @@
                     }
                 }
 
-                // Dessin de l'élément au centre
+                // Emblème central
                 if (centerType !== 'none') {
                     const centerPixelStart = (centerStart + margin) * cellSize;
                     const centerPixelSize = (centerEnd - centerStart) * cellSize;
@@ -621,7 +823,7 @@
                     const cy = centerPixelStart + centerPixelSize / 2;
 
                     const pad = 2;
-                    svgString += `<rect x="${centerPixelStart - pad}" y="${centerPixelStart - pad}" width="${centerPixelSize + pad * 2}" height="${centerPixelSize + pad * 2}" rx="6" ry="6" fill="${colorLight}" stroke="${colorDark}" stroke-width="1.5"/>`;
+                    svgString += `<rect x="${centerPixelStart - pad}" y="${centerPixelStart - pad}" width="${centerPixelSize + pad * 2}" height="${centerPixelSize + pad * 2}" rx="8" ry="8" fill="${colorLight}" stroke="${colorDark}" stroke-width="1.5"/>`;
 
                     if (centerType === 'icon-link') {
                         svgString += `<g transform="translate(${cx}, ${cy}) scale(${centerPixelSize * 0.032}) translate(-12, -12)" stroke="${colorDark}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></g>`;
@@ -642,8 +844,8 @@
                     } else if (centerType === 'icon-star') {
                         svgString += `<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="#eab308" transform="translate(${cx - 12}, ${cy - 12}) scale(0.9)"/>`;
                     } else if (centerType === 'custom-text') {
-                        const txt = centerTextInput.value.trim() || 'OK';
-                        svgString += `<text x="${cx}" y="${cy + 4}" font-family="Inter, sans-serif" font-weight="bold" font-size="${centerPixelSize * 0.35}" fill="${colorDark}" text-anchor="middle">${txt}</text>`;
+                        const txt = centerTextInput.value.trim() || 'QR';
+                        svgString += `<text x="${cx}" y="${cy + 4}" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-weight="700" font-size="${centerPixelSize * 0.34}" fill="${colorDark}" text-anchor="middle">${txt}</text>`;
                     } else if (centerType === 'image' && customImageBase64) {
                         const imgSize = centerPixelSize - 4;
                         svgString += `<image x="${cx - imgSize / 2}" y="${cy - imgSize / 2}" width="${imgSize}" height="${imgSize}" href="${customImageBase64}" preserveAspectRatio="xMidYMid meet"/>`;
@@ -655,24 +857,20 @@
 
             } catch (err) {
                 console.error(err);
-                qrcodeContainer.innerHTML = '<span class="text-xs text-rose-500 font-medium">Erreur lors de la génération du code QR</span>';
+                qrcodeContainer.innerHTML = '<p class="text-[14px] text-rose-500 font-medium">Le contenu dépasse la capacité maximale du code QR.</p>';
             }
         }
 
-        // Télécharge l'image du QR Code au format PNG ou SVG
+        // Exportation PNG ou SVG
         function downloadQR(format = 'png') {
             const content = getQRContent();
             if (!content) {
-                showToast("Veuillez entrer du contenu avant de télécharger", "error");
+                showToast("Saisissez d'abord du contenu à encoder", "error");
                 return;
             }
 
             const svgElement = qrcodeContainer.querySelector('svg');
-
-            if (!svgElement) {
-                showToast("Impossible de préparer le téléchargement", "error");
-                return;
-            }
+            if (!svgElement) return;
 
             const svgData = new XMLSerializer().serializeToString(svgElement);
 
@@ -680,12 +878,12 @@
                 const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
                 const link = document.createElement('a');
                 link.href = URL.createObjectURL(blob);
-                link.download = `qrcode-${Date.now()}.svg`;
+                link.download = `code-qr-${Date.now()}.svg`;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
                 
-                showToast("Fichier SVG téléchargé avec succès !", "success");
+                showToast("Fichier vectoriel SVG enregistré", "success");
                 addToHistory(content);
             } else {
                 const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
@@ -704,19 +902,19 @@
                     const png = canvas.toDataURL('image/png');
                     const link = document.createElement('a');
                     link.href = png;
-                    link.download = `qrcode-${Date.now()}.png`;
+                    link.download = `code-qr-${Date.now()}.png`;
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
                     
-                    showToast("Fichier PNG téléchargé avec succès !", "success");
+                    showToast(`Image PNG (${size} px) enregistrée`, "success");
                     addToHistory(content);
                 };
                 image.src = blobURL;
             }
         }
 
-        // Copie le contenu brut dans le presse-papier
+        // Copie dans le presse-papier
         function copyToClipboard() {
             const content = getQRContent();
             if (!content) {
@@ -731,16 +929,17 @@
             document.execCommand('copy');
             document.body.removeChild(tempInput);
 
-            showToast("Contenu copié dans le presse-papier !", "success");
+            showToast("Contenu copié dans le presse-papier", "success");
         }
 
-        // Gestion de l'historique
+        // Historique persistant
         function addToHistory(text) {
             if (history.length > 0 && history[0] === text) return;
-
             history.unshift(text);
-            if (history.length > 5) history.pop();
-
+            if (history.length > 6) history.pop();
+            try {
+                localStorage.setItem('studio_qr_history', JSON.stringify(history));
+            } catch (e) {}
             renderHistory();
         }
 
@@ -758,14 +957,14 @@
 
             history.forEach((item) => {
                 const li = document.createElement('li');
-                li.className = 'text-xs p-2.5 bg-slate-50 hover:bg-indigo-50/50 rounded-lg border border-slate-100 flex items-center justify-between text-slate-600 truncate transition-colors cursor-pointer';
+                li.className = 'px-4 py-3 hover:bg-black/[0.03] dark:hover:bg-white/[0.04] flex items-center justify-between gap-3 transition-colors cursor-pointer min-h-[44px]';
                 
                 const span = document.createElement('span');
-                span.className = 'truncate mr-2';
-                span.textContent = item;
+                span.className = 'text-[14px] truncate';
+                span.textContent = item.replace(/\n/g, ' ');
 
                 const icon = document.createElement('i');
-                icon.className = 'fa-solid fa-arrow-rotate-left text-slate-400 hover:text-indigo-600';
+                icon.className = 'fa-solid fa-arrow-up-left text-xs text-[#007AFF] dark:text-[#0A84FF] shrink-0';
 
                 li.appendChild(span);
                 li.appendChild(icon);
@@ -795,7 +994,7 @@
                         document.getElementById('input-text').value = item;
                     }
                     generateQRCode();
-                    showToast("Code rechargé depuis l'historique", "info");
+                    showToast("Paramètres restaurés", "info");
                 };
 
                 historyList.appendChild(li);
@@ -804,11 +1003,15 @@
 
         function clearHistory() {
             history = [];
+            try {
+                localStorage.removeItem('studio_qr_history');
+            } catch (e) {}
             renderHistory();
             showToast("Historique effacé", "info");
         }
 
-        // Affichage des notifications toast
+        // Notification HUD flottante
+        let toastTimeout;
         function showToast(message, type = "info") {
             const toast = document.getElementById('toast');
             const toastMessage = document.getElementById('toast-message');
@@ -819,18 +1022,19 @@
             if (type === "success") {
                 toastIcon.className = "fa-solid fa-circle-check text-emerald-400";
             } else if (type === "error") {
-                toastIcon.className = "fa-solid fa-circle-xmark text-rose-400";
+                toastIcon.className = "fa-solid fa-circle-exclamation text-amber-400";
             } else {
-                toastIcon.className = "fa-solid fa-circle-info text-indigo-400";
+                toastIcon.className = "fa-solid fa-circle-info text-[#0A84FF]";
             }
 
-            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.remove('translate-y-24', 'opacity-0');
             toast.classList.add('translate-y-0', 'opacity-100');
 
-            setTimeout(() => {
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
                 toast.classList.remove('translate-y-0', 'opacity-100');
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2800);
         }
     </script>
 </body>
